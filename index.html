@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#101010">
+<meta name="description" content="Gestión técnica y órdenes de trabajo de Master Keys">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/master-keys-emblema.png">
+<title>MASTER KEYS | Gestión Técnica</title>
+<style>
+:root{--bg:#0c0d0f;--panel:#15171a;--panel2:#1c1f23;--line:#30343a;--gold:#d9a63a;--gold2:#f2d27a;--red:#c5222b;--text:#f4f1e9;--muted:#a5a7aa;--green:#5fbd8b;--radius:16px}
+*{box-sizing:border-box}html{width:100%;min-height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%;}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button,input,select,textarea{font:inherit;touch-action:manipulation}input,select,textarea{font-size:16px}button{cursor:pointer}
+.app{min-height:100vh;display:grid;grid-template-columns:250px 1fr}
+.sidebar{background:#101113;border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;gap:22px}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 6px}.brand img{width:52px;height:52px;object-fit:contain}.brand strong{letter-spacing:2px;font-size:17px}.brand small{display:block;color:var(--gold);font-size:10px;letter-spacing:2px}
+.nav{display:grid;gap:7px}.nav button{border:0;background:transparent;color:#c7c7c7;text-align:left;padding:12px 13px;border-radius:11px;display:flex;gap:12px;align-items:center}.nav button.active,.nav button:hover{background:#282116;color:var(--gold2)}.nav .ico{width:20px;text-align:center}
+.side-note{margin-top:auto;border:1px solid #4a3920;background:#1a1711;border-radius:12px;padding:13px;color:#d5c39a;font-size:12px}
+main{padding:30px clamp(16px,3vw,42px);max-width:1500px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:25px}.eyebrow{color:var(--gold);font-size:11px;letter-spacing:2px;text-transform:uppercase}.top h1{font-size:clamp(24px,3vw,34px);margin:4px 0 0}.top-actions{display:flex;gap:9px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 15px;border-radius:10px;font-weight:650}.btn.primary{background:linear-gradient(135deg,#e6bd5b,#b67a1c);color:#17120a;border:0}.btn.ghost{background:transparent}.btn.danger{border-color:#783036;color:#ff9ca1}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:22px}.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:17px}.stat label{color:var(--muted);font-size:12px}.stat strong{display:block;font-size:26px;margin-top:7px}.stat small{color:var(--gold)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:17px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}.panel h2{font-size:17px;margin:0}.muted{color:var(--muted)}.empty{padding:30px 10px;text-align:center;color:var(--muted)}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{display:grid;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:12px;color:#c9c4b8;font-weight:650}.field input,.field select,.field textarea{width:100%;background:#0e1012;border:1px solid #383c42;border-radius:9px;padding:11px 12px;color:var(--text);outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold)}.field textarea{min-height:82px;resize:vertical}.section-title{font-size:13px;letter-spacing:1px;color:var(--gold);text-transform:uppercase;margin:23px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.rowline{display:grid;grid-template-columns:2fr .65fr 1fr 1fr 38px;gap:8px;align-items:end;margin-bottom:9px}.rowline input,.rowline select{width:100%;min-width:0;background:#0e1012;border:1px solid #383c42;border-radius:8px;padding:10px;color:var(--text)}
+.moneybox{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.money{background:#101214;border:1px solid var(--line);border-radius:10px;padding:12px}.money span{display:block;color:var(--muted);font-size:11px}.money strong{font-size:18px}.money.total{border-color:#8c6828;background:#201a10}.money.total strong{color:var(--gold2)}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:560px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--gold2);font-weight:650}td .btn{padding:6px 9px;font-size:12px}
+.tag{display:inline-block;border-radius:30px;padding:4px 9px;font-size:11px;background:#282116;color:var(--gold2)}.tag.green{background:#14271e;color:#8ce0b1}
+.record-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.record-card{background:#101214;border:1px solid var(--line);border-radius:12px;padding:14px}
+.record-card h3{font-size:14px;margin:0 0 7px;color:var(--gold2)}
+.record-card p{font-size:12px;color:var(--muted);margin:4px 0}
+.status-flow{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.status-flow span{font-size:10px;padding:5px 8px;border-radius:20px;background:#22262a;color:#b9bdc2}
+.status-flow span.done{background:#203529;color:#a6e7bf}
+@media(max-width:600px){.record-grid{grid-template-columns:1fr}}
+@media(max-width:850px){html,body{width:100%;overflow-x:hidden}.app,main{width:100%;min-width:0}main{padding-left:12px;padding-right:12px}.panel{min-width:0}.form-grid>*{min-width:0}.field input,.field select,.field textarea{min-width:0;font-size:16px}.top h1{font-size:25px}.top-actions{gap:6px}}
+.signature{background:#fff;border-radius:10px;overflow:hidden;border:1px solid #aaa}.signature canvas{display:block;width:100%;height:135px;touch-action:none}.sig-actions{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.hidden{display:none!important}.mobile-nav{display:none}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#29251b;color:#ffe3a0;border:1px solid #70551e;padding:11px 16px;border-radius:10px;z-index:20;box-shadow:0 8px 30px #0008}
+@media(max-width:850px){.app{grid-template-columns:1fr}.sidebar{display:none}main{padding:20px 14px 90px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:#111315;border-top:1px solid var(--line);justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:10}.mobile-nav button{background:none;border:0;color:#bbb;font-size:10px;display:grid;justify-items:center;gap:3px}.mobile-nav button.active{color:var(--gold2)}.mobile-nav span{font-size:19px}.top{align-items:flex-start}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.rowline{grid-template-columns:1.5fr .55fr .9fr .9fr 34px}.panel{padding:15px}}
+@media(max-width:430px){.rowline{grid-template-columns:1fr 60px 1fr 34px}.rowline .unit{display:none}.rowline:before{content:"";display:none}.grid{gap:8px}.stat{padding:13px}.stat strong{font-size:21px}.top-actions .btn{padding:9px 10px}}
+/* Printable work order: two clean pages, branded, white background. */
+#printArea{display:none}
+@media print{
+ @page{size:A4;margin:12mm}
+ body{background:#fff!important;color:#111!important}.app,.mobile-nav,#toast{display:none!important}#printArea{display:block!important;color:#111;font:10px/1.35 Arial,sans-serif}
+ .phead{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #bd8a27;padding-bottom:9px;margin-bottom:10px}
+ .phead img{width:125px;height:64px;object-fit:contain;object-position:left center;background:#090909}
+ .pbrand{text-align:right}.pbrand b{font-size:17px;letter-spacing:2px}.pbrand small{display:block;color:#9b2027;font-weight:bold}
+ .ptitle{text-align:center;font-size:14px;font-weight:bold;margin:9px 0 12px}
+ .pgrid{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #777;border-left:1px solid #777}
+ .pcell{padding:6px;border-right:1px solid #777;border-bottom:1px solid #777;min-height:24px}.wide{grid-column:1/-1}.psection{background:#e9edf1;font-weight:bold;padding:6px;border:1px solid #777;margin-top:8px}
+ .ptable{width:100%;border-collapse:collapse;margin-top:0}.ptable th,.ptable td{border:1px solid #777;padding:6px;text-align:left;font-size:9px}.ptable th{background:#e9edf1}
+ .ptotals{display:grid;grid-template-columns:1fr 1fr;border-left:1px solid #777}.ptotals div{padding:6px;border-right:1px solid #777;border-bottom:1px solid #777}
+ .ptext{border:1px solid #777;min-height:45px;padding:6px;white-space:pre-wrap}.pfoot{font-size:8px;font-style:italic;margin-top:7px}.page1,.page2{break-inside:avoid}
+ .page2{break-before:page;page-break-before:always}.terms{font-size:9.4px;line-height:1.38}.terms p{margin:7px 0}.signature-print{display:flex;justify-content:space-between;gap:20px;margin-top:22px}.sigline{border-top:1px solid #333;padding-top:5px;width:48%}.printed-sign{max-width:180px;max-height:55px;display:block}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+ <div class="brand"><img src="assets/master-keys-emblema.png"><div><strong>MASTER KEYS</strong><small>GESTIÓN TÉCNICA</small></div></div>
+ <nav class="nav" id="sideNav">
+  <button class="active" data-view="dashboard"><span class="ico">▦</span> Panel principal</button>
+  <button data-view="new"><span class="ico">＋</span> Nueva orden</button>
+  <button data-view="history"><span class="ico">▤</span> Órdenes de trabajo</button>
+  <button data-view="clients"><span class="ico">♙</span> Clientes</button>
+  <button data-view="vehicles"><span class="ico">▰</span> Vehículos</button>
+  <button data-view="catalog"><span class="ico">◇</span> Servicios y tarifas</button>
+  <button data-view="settings"><span class="ico">⚙</span> Configuración</button>
+ </nav>
+ <div class="side-note">◆ Sistema local<br>Los registros permanecen en este dispositivo. Exporta respaldos periódicamente.</div>
+</aside>
+<main>
+ <header class="top"><div><div class="eyebrow">MASTER KEYS / OPERACIONES</div><h1 id="pageTitle">Panel principal</h1></div><div class="top-actions"><button class="btn ghost" id="backupBtn">↓ Respaldo</button><button class="btn primary" id="newTop">＋ Nueva OT</button></div></header>
+ <section id="dashboardView">
+  <div class="grid">
+   <div class="stat"><label>Órdenes registradas</label><strong id="statOrders">0</strong><small>Historial local</small></div>
+   <div class="stat"><label>En proceso</label><strong id="statOpen">0</strong><small>Requieren seguimiento</small></div>
+   <div class="stat"><label>Entregadas</label><strong id="statDone">0</strong><small>Servicios finalizados</small></div>
+   <div class="stat"><label>Ventas registradas</label><strong id="statSales">$0</strong><small>Órdenes guardadas</small></div>
+  </div>
+  <div class="panel"><div class="panel-head"><h2>Actividad reciente</h2><button class="btn" data-go="history">Ver todas</button></div><div id="recentList" class="empty">Todavía no hay órdenes. Crea tu primera OT para comenzar.</div></div>
+  <div class="panel"><h2>Flujo de trabajo</h2><p class="muted">1. Registra al cliente y su vehículo. &nbsp; 2. Agrega los servicios y valores. &nbsp; 3. Obtén la autorización. &nbsp; 4. Guarda y genera el PDF.</p></div>
+ </section>
+ <section id="newView" class="hidden">
+  <form id="otForm">
+   <div class="panel">
+    <div class="panel-head"><h2>Datos de la orden</h2><span class="tag" id="otNumber">OT nueva</span></div>
+    <div class="form-grid">
+     <div class="field"><label>N.º de orden</label><input id="number" readonly></div>
+     <div class="field"><label>Fecha</label><input id="date" type="date" required></div>
+     <div class="field"><label>Hora de recepción</label><input id="timeIn" type="time"></div>
+     <div class="field"><label>Hora de entrega</label><input id="timeOut" type="time"></div>
+     <div class="field"><label>Técnico</label><input id="technician" placeholder="Nombre del técnico"></div>
+     <div class="field"><label>Modalidad</label><select id="modality"><option>Domicilio</option><option>Taller</option><option>Otro</option></select></div>
+     <div class="field"><label>Estado</label><select id="status"><option>Presupuestada</option><option>Autorizada</option><option>En ejecución</option><option>Finalizada</option><option>Entregada</option></select></div>
+    </div>
+    <div class="section-title">1. Datos del cliente</div>
+    <div class="form-grid">
+     <div class="field"><label>Nombre completo *</label><input id="client" required placeholder="Nombre y apellidos"></div>
+     <div class="field"><label>RUT / ID</label><input id="rut" placeholder="12.345.678-9"><small class="muted">Si ya existe, se recuperarán los datos del cliente.</small></div>
+     <div class="field"><label>Teléfono</label><input id="phone" inputmode="tel" placeholder="+56 9 ..."></div>
+     <div class="field"><label>Correo</label><input id="email" type="email" placeholder="cliente@correo.cl"></div>
+     <div class="field"><label>Dirección del cliente</label><input id="address" placeholder="Calle y número"></div>
+     <div class="field"><label>Ciudad</label><input id="clientCity" placeholder="Ej. Villarrica"></div>
+     <div class="field"><label>Comuna</label><input id="clientCommune" placeholder="Ej. Villarrica"></div>
+     <div class="field"><label>Región</label><input id="clientRegion" placeholder="Ej. La Araucanía"></div>
+    </div>
+    <div class="section-title">2. Ubicación donde se realizará el servicio</div>
+    <div class="form-grid">
+     <div class="field"><label>Tipo de atención</label><select id="serviceType"><option value="normal">Servicio normal</option><option value="emergency">Emergencia</option></select></div>
+     <div class="field"><label>Origen del desplazamiento</label><select id="travelOrigin"><option value="base">Base fija MASTER KEYS</option><option value="current">Ubicación actual del técnico</option></select></div>
+     <div class="field full"><label>Dirección o referencia del lugar del servicio</label><input id="serviceAddress" placeholder="Dirección, carretera, kilómetro o referencia"></div>
+     <div class="field full"><label>Enlace de ubicación de Google Maps o WhatsApp</label><input id="mapsLink" placeholder="Pega aquí el enlace que envió el cliente"><small class="muted">Si el enlace contiene coordenadas, la aplicación intentará identificarlas.</small></div>
+     <div class="field"><label>Latitud destino</label><input id="destLat" readonly placeholder="Se obtiene del enlace"></div>
+     <div class="field"><label>Longitud destino</label><input id="destLng" readonly placeholder="Se obtiene del enlace"></div><input id="originLat" type="hidden"><input id="originLng" type="hidden">
+     <div class="field full"><div class="actions"><button type="button" class="btn" id="getCurrentLocation">Usar ubicación actual del técnico</button><button type="button" class="btn" id="openMaps">Abrir ruta en Google Maps</button></div><small class="muted" id="originHelp">Al elegir ubicación actual, permite el acceso a la ubicación del dispositivo.</small></div>
+     <div class="field"><label>Distancia por carretera (km, solo ida)</label><input id="roadKm" type="number" min="0" step="0.1" placeholder="Ingresa los km que indica Maps"></div>
+     <div class="field"><label>Cargo de desplazamiento sugerido ($)</label><input id="travel" type="number" min="0" value="0"></div>
+     <div class="field full"><button type="button" class="btn" id="calcTravel">Calcular cargo de desplazamiento</button><small class="muted" id="travelHelp">Tarifa piloto $1.000/km. La distancia por carretera se debe confirmar en Google Maps hasta conectar un servicio de rutas automático.</small></div>
+    </div>
+    <div class="section-title">3. Identificación del vehículo</div>
+    <div class="form-grid">
+     <div class="field"><label>Marca</label><input id="make" placeholder="Ej. Suzuki"></div>
+     <div class="field"><label>Modelo</label><input id="model" placeholder="Ej. Swift"></div>
+     <div class="field"><label>Año</label><input id="year" inputmode="numeric" placeholder="2020"></div>
+     <div class="field"><label>Patente</label><input id="plate" placeholder="ABCD-12"><small class="muted">Si el vehículo ya está registrado, se cargarán sus datos.</small></div>
+     <div class="field"><label>VIN (si corresponde)</label><input id="vin"></div>
+     <div class="field"><label>Kilometraje</label><input id="km" inputmode="numeric"></div>
+     <div class="field"><label>Color</label><input id="color"></div>
+    </div>
+    <div class="section-title">4. Trabajo solicitado y presupuesto</div>
+    <div id="serviceRows"></div>
+    <p class="muted" style="font-size:12px;margin:5px 0 12px">Marca cada trabajo como autorizado. Solo los trabajos aprobados por el cliente deben ejecutarse.</p>
+    <button type="button" class="btn" id="addService">＋ Agregar servicio / producto</button>
+    <div class="form-grid" style="margin-top:14px">
+     <div class="field"><label>Otros cargos netos ($)</label><input id="other" type="number" min="0" value="0"></div>
+    </div>
+    <div class="moneybox">
+     <div class="money"><span>Subtotal servicios y productos neto</span><strong id="subtotal">$0</strong></div>
+     <div class="money"><span>Costo interno estimado de insumos</span><strong id="costTotal">$0</strong></div>
+     <div class="money"><span>Total neto</span><strong id="net">$0</strong></div>
+     <div class="money"><span>IVA (19%)</span><strong id="tax">$0</strong></div>
+     <div class="money total"><span>TOTAL AUTORIZADO (IVA incluido)</span><strong id="grand">$0</strong></div>
+    </div>
+    <div class="form-grid" style="margin-top:13px">
+     <div class="field"><label>Autorización del presupuesto</label><select id="approval"><option>Pendiente de autorización</option><option>Presupuesto aceptado</option><option>Requiere autorización adicional</option></select></div>
+     <div class="field"><label>Llaves / controles</label><select id="keys"><option>No aplica</option><option>Recibido del cliente</option><option>Entregado al cliente</option><option>Recibido y entregado</option></select></div>
+    </div>
+    <div class="section-title">5. Observaciones y diagnóstico</div>
+    <div class="field"><textarea id="diagnosis" placeholder="Describe el estado inicial, síntomas y diagnóstico..."></textarea></div>
+    <div class="section-title">6. Resultado / recomendaciones / garantía</div>
+    <div class="field"><textarea id="result" placeholder="Trabajo realizado, recomendaciones y condiciones de garantía..."></textarea></div>
+   </div>
+   <div class="panel">
+    <div class="panel-head"><h2>Autorización y firma</h2><span class="tag">Opcional en pantalla</span></div>
+    <p class="muted">El cliente puede firmar en el recuadro o dejar el espacio para firmar la copia impresa.</p>
+    <div class="signature"><canvas id="signature" width="900" height="270"></canvas></div>
+    <div class="sig-actions"><small class="muted">Firma del cliente</small><button type="button" class="btn" id="clearSig">Limpiar firma</button></div>
+    <div class="form-grid" style="margin-top:15px">
+     <div class="field"><label>Nombre de quien autoriza</label><input id="signName"></div>
+     <div class="field"><label>RUT / ID de quien autoriza</label><input id="signRut"></div>
+    </div>
+    <div class="actions">
+     <button type="submit" class="btn primary">Guardar orden</button>
+     <button type="button" class="btn" id="savePdf">Guardar y generar PDF</button>
+     <button type="button" class="btn ghost" id="cancelEdit">Cancelar</button>
+    </div>
+   </div>
+  </form>
+ </section>
+ <section id="historyView" class="hidden">
+  <div class="panel"><div class="panel-head"><h2>Órdenes de trabajo</h2><input id="searchOrders" placeholder="Buscar por OT, cliente o patente" style="max-width:300px;background:#0e1012;border:1px solid #383c42;border-radius:9px;padding:10px;color:white"></div><div class="table-wrap" id="historyTable"></div></div>
+ </section>
+ <section id="clientsView" class="hidden">
+  <div class="panel">
+   <div class="panel-head"><h2>Registro de clientes</h2><input id="searchClients" placeholder="Buscar nombre, RUT o teléfono" style="max-width:300px;background:#0e1012;border:1px solid #383c42;border-radius:9px;padding:10px;color:white"></div>
+   <p class="muted">Los clientes se crean y actualizan automáticamente al guardar una orden de trabajo.</p>
+   <div id="clientsList"></div>
+  </div>
+ </section>
+ <section id="vehiclesView" class="hidden">
+  <div class="panel">
+   <div class="panel-head"><h2>Vehículos registrados</h2><input id="searchVehicles" placeholder="Buscar patente, marca o modelo" style="max-width:300px;background:#0e1012;border:1px solid #383c42;border-radius:9px;padding:10px;color:white"></div>
+   <p class="muted">Cada vehículo queda asociado a su cliente y conserva el historial de órdenes.</p>
+   <div id="vehiclesList"></div>
+  </div>
+ </section>
+ <section id="catalogView" class="hidden">
+  <div class="panel"><div class="panel-head"><h2>Catálogo de servicios y tarifas</h2><button class="btn primary" id="addCatalog">＋ Nuevo servicio</button></div><p class="muted">Administra los trabajos frecuentes. Los valores se usan como sugerencia al crear una orden y puedes modificarlos en cada caso.</p><div class="table-wrap" id="catalogTable"></div></div>
+ </section>
+ <section id="settingsView" class="hidden">
+  <div class="panel"><h2>Configuración de la empresa</h2><div class="form-grid" style="margin-top:15px">
+   <div class="field"><label>Nombre comercial</label><input id="businessName" value="MASTER KEYS"></div>
+   <div class="field"><label>Nombre del técnico predeterminado</label><input id="defaultTech" placeholder="Nombre del técnico"></div>
+   <div class="field"><label>Comuna / zona de atención</label><input id="zone" placeholder="Ej. Villarrica y zona lacustre"></div>
+   <div class="field"><label>Porcentaje de IVA</label><input id="ivaRate" type="number" min="0" max="100" value="19"></div>
+   <div class="field full"><label>Dirección de la base fija</label><input id="baseAddress" placeholder="Dirección completa de la base de operaciones"></div>
+   <div class="field"><label>Latitud de la base (opcional)</label><input id="baseLat" type="number" step="any" placeholder="-39.28"></div>
+   <div class="field"><label>Longitud de la base (opcional)</label><input id="baseLng" type="number" step="any" placeholder="-72.23"></div>
+  </div><div class="section-title">Tarifas de desplazamiento</div><div class="form-grid">
+   <div class="field"><label>Km incluidos (solo ida)</label><input id="includedKm" type="number" min="0" step="0.1"></div>
+   <div class="field"><label>Valor por kilómetro ($)</label><input id="extraKmRate" type="number" min="0" value="1000"></div>
+   <div class="field"><label>Cargo mínimo de desplazamiento ($)</label><input id="minTravelFee" type="number" min="0"></div>
+   <div class="field"><label>Recargo fijo por emergencia ($)</label><input id="emergencyFee" type="number" min="0"></div>
+  </div><p class="muted" style="font-size:12px">Tarifa piloto: $1.000 por kilómetro de ida, editable. La distancia automática por carretera requiere conectar un servicio de rutas; mientras tanto, la app abre Google Maps y permite ingresar los kilómetros indicados por la ruta. En emergencias se suma el recargo fijo configurado.</p><div class="actions"><button class="btn primary" id="saveSettings">Guardar configuración</button></div></div>
+  <div class="panel"><h2>Respaldos y datos</h2><p class="muted">Exporta las órdenes y el catálogo en un archivo JSON. Guárdalo en un lugar seguro y realiza respaldos frecuentes.</p><div class="actions"><button class="btn" id="exportData">Exportar respaldo JSON</button><label class="btn">Importar respaldo JSON<input id="importData" type="file" accept=".json,application/json" hidden></label><button class="btn danger" id="clearData">Borrar todos los datos</button></div></div>
+ </section>
+</main>
+</div>
+<nav class="mobile-nav" id="mobileNav"><button class="active" data-view="dashboard"><span>▦</span>Inicio</button><button data-view="new"><span>＋</span>Nueva OT</button><button data-view="history"><span>▤</span>Órdenes</button><button data-view="clients"><span>♙</span>Clientes</button><button data-view="vehicles"><span>▰</span>Vehículos</button><button data-view="catalog"><span>◇</span>Servicios</button></nav>
+<div id="toast" class="hidden"></div>
+<div id="printArea"></div>
+<script>
+const KEY='masterKeysData_v1';
+const defaultCatalog=[
+ ['Clonación de transponder',35000],['Programación de control remoto',45000],['Generación de llave desde cero',85000],
+ ['Diagnóstico de inmovilizador',30000],['Apertura automotriz',35000],['Reparación de carcasa / botón',20000],
+ ['Codificación de llave adicional',45000],['Revisión eléctrica relacionada',30000],
+ ['Control remoto (insumo)',0],['Transponder (insumo)',0],['Chip / microchip (insumo)',0],['Espada / hoja de llave (insumo)',0],['Conjunto completo de llave y control (insumo)',0]
+];
+let db=loadDB(), editingId=null, signatureData='';
+function loadDB(){try{let d=JSON.parse(localStorage.getItem(KEY))||{};d.orders=d.orders||[];d.catalog=d.catalog||defaultCatalog.map((x,i)=>({id:i+1,name:x[0],price:x[1],cost:0}));d.catalog.forEach(c=>{if(c.cost===undefined)c.cost=0});d.clients=d.clients||[];d.vehicles=d.vehicles||[];d.settings={iva:19,tech:'',business:'MASTER KEYS',zone:'',baseAddress:'',baseLat:'',baseLng:'',includedKm:0,extraKmRate:1000,minTravelFee:0,emergencyFee:0,...(d.settings||{})};d.orders.forEach(o=>{if(o.status==='Ingreso')o.status='Presupuestada';if(o.status==='Autorizado')o.status='Autorizada';if(o.status==='Finalizado')o.status='Finalizada';if(o.status==='Entregado')o.status='Entregada'});return d}catch(e){return {orders:[],clients:[],vehicles:[],catalog:defaultCatalog.map((x,i)=>({id:i+1,name:x[0],price:x[1],cost:0})),settings:{iva:19,tech:'',business:'MASTER KEYS',zone:'',baseAddress:'',baseLat:'',baseLng:'',includedKm:0,extraKmRate:1000,minTravelFee:0,emergencyFee:0}}}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(db))}
+const $=id=>document.getElementById(id), money=n=>new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0}).format(Number(n)||0);
+function toast(t){$('toast').textContent=t;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),2600)}
+function nextNumber(){let max=db.orders.reduce((m,o)=>Math.max(m,Number(String(o.number).replace(/\D/g,''))||0),0);return String(max+1).padStart(6,'0')}
+function showView(v){['dashboard','new','history','clients','vehicles','catalog','settings'].forEach(x=>$(x+'View').classList.toggle('hidden',x!==v));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v));$('pageTitle').textContent=({dashboard:'Panel principal',new:editingId?'Editar orden':'Nueva orden de trabajo',history:'Órdenes de trabajo',clients:'Clientes',vehicles:'Vehículos',catalog:'Servicios y tarifas',settings:'Configuración'})[v];if(v==='dashboard')renderDashboard();if(v==='history')renderHistory();if(v==='clients')renderClients();if(v==='vehicles')renderVehicles();if(v==='catalog')renderCatalog();window.scrollTo(0,0)}
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.go)));
+$('newTop').onclick=()=>newOrder();$('addService').onclick=()=>addServiceRow();$('travel').oninput=$('other').oninput=calc;
+$('mapsLink').addEventListener('change',parseMapsLink);$('roadKm').addEventListener('input',()=>{if($('roadKm').value!=='')calculateTravelFee()});$('serviceType').addEventListener('change',()=>{if($('roadKm').value!=='')calculateTravelFee()});$('calcTravel').onclick=calculateTravelFee;$('openMaps').onclick=openServiceRoute;$('getCurrentLocation').onclick=getCurrentLocation;$('travelOrigin').addEventListener('change',()=>{if($('travelOrigin').value==='current')toast('Usa el botón de ubicación actual o pega una dirección de origen en la configuración si corresponde.')});
+function newOrder(){editingId=null;$('otForm').reset();$('serviceRows').innerHTML='';$('travelOrigin').value='base';$('serviceType').value='normal';$('travel').value=0;$('date').value=new Date().toISOString().slice(0,10);$('number').value=nextNumber();$('otNumber').textContent=$('number').value;$('technician').value=db.settings.tech||'';$('status').value='Presupuestada';$('travel').value=0;$('other').value=0;signatureData='';clearCanvas();addServiceRow();calc();showView('new')}
+function addServiceRow(item={name:'',qty:1,price:0,cost:0,authorized:true}){let d=document.createElement('div');d.className='rowline';d.innerHTML=`<div><label class="muted" style="font-size:10px">Servicio / producto</label><input class="svc-name" list="catalogOptions" placeholder="Seleccionar o escribir" value="${esc(item.name)}"></div><div><label class="muted" style="font-size:10px">Cant.</label><input class="svc-qty" type="number" min="1" value="${item.qty}"></div><div class="unit"><label class="muted" style="font-size:10px">Precio unitario</label><input class="svc-price" type="number" min="0" value="${item.price}"><input class="svc-cost" type="hidden" value="${item.cost||0}"></div><div><label class="muted" style="font-size:10px">Subtotal</label><input class="svc-sub" readonly value="${money(item.qty*item.price)}"></div><div style="display:flex;align-items:center;gap:5px"><input class="svc-authorized" type="checkbox" ${item.authorized!==false?'checked':''} aria-label="Servicio autorizado"><button type="button" class="btn danger svc-remove">×</button></div>`;
+ d.querySelectorAll('input').forEach(i=>i.addEventListener('input',calc));d.querySelector('.svc-name').addEventListener('change',e=>{let c=db.catalog.find(x=>x.name===e.target.value);if(c){d.querySelector('.svc-price').value=c.price;d.querySelector('.svc-cost').value=c.cost||0;calc()}});d.querySelector('.svc-remove').onclick=()=>{d.remove();calc()};$('serviceRows').append(d);calc()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function getLines(){return [...$('serviceRows').children].map(r=>({name:r.querySelector('.svc-name').value,qty:Number(r.querySelector('.svc-qty').value)||0,price:Number(r.querySelector('.svc-price').value)||0,cost:Number(r.querySelector('.svc-cost').value)||0,authorized:r.querySelector('.svc-authorized').checked,subtotal:(Number(r.querySelector('.svc-qty').value)||0)*(Number(r.querySelector('.svc-price').value)||0)})).filter(x=>x.name||x.price)}
+function totals(){let sub=getLines().reduce((s,x)=>s+x.subtotal,0),cost=getLines().reduce((s,x)=>s+(x.cost*x.qty),0),net=sub+(+$('travel').value||0)+(+$('other').value||0),tax=Math.round(net*(Number(db.settings.iva)||19)/100);return {sub,cost,net,tax,total:net+tax}}
+function calc(){let t=totals();document.querySelectorAll('.rowline').forEach((r,i)=>{let x=getLines()[i];if(x)r.querySelector('.svc-sub').value=money(x.subtotal)});$('subtotal').textContent=money(t.sub);$('costTotal').textContent=money(t.cost);$('net').textContent=money(t.net);$('tax').textContent=money(t.tax);$('grand').textContent=money(t.total)}
+function collect(){let t=totals();return {id:editingId||('id-'+Date.now()),clientId:findClient()?.id||null,vehicleId:findVehicle()?.id||null,number:$('number').value,date:$('date').value,timeIn:$('timeIn').value,timeOut:$('timeOut').value,technician:$('technician').value,modality:$('modality').value,status:$('status').value,client:$('client').value,rut:$('rut').value,phone:$('phone').value,email:$('email').value,address:$('address').value,clientCity:$('clientCity').value,clientCommune:$('clientCommune').value,clientRegion:$('clientRegion').value,serviceType:$('serviceType').value,travelOrigin:$('travelOrigin').value,serviceAddress:$('serviceAddress').value,mapsLink:$('mapsLink').value,destLat:$('destLat').value,destLng:$('destLng').value,roadKm:+$('roadKm').value||0,originLat:$('originLat').value,originLng:$('originLng').value,make:$('make').value,model:$('model').value,year:$('year').value,plate:$('plate').value,vin:$('vin').value,km:$('km').value,color:$('color').value,lines:getLines(),travel:+$('travel').value||0,other:+$('other').value||0,totals:t,approval:$('approval').value,keys:$('keys').value,diagnosis:$('diagnosis').value,result:$('result').value,signName:$('signName').value,signRut:$('signRut').value,signature:signatureData,updated:new Date().toISOString()}}
+function parseMapsLink(){
+ const raw=$('mapsLink').value.trim();if(!raw)return;
+ let lat=null,lng=null;const patterns=[/@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/,/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/,/[?&](?:q|query|destination)=(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/,/geo:(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/];
+ for(const re of patterns){const m=raw.match(re);if(m){lat=Number(m[1]);lng=Number(m[2]);break}}
+ if(lat!==null&&lng!==null&&Math.abs(lat)<=90&&Math.abs(lng)<=180){$('destLat').value=lat;$('destLng').value=lng;toast('Coordenadas identificadas desde el enlace')}else toast('No pude extraer coordenadas de este enlace. Igual puedes abrirlo en Google Maps.');
+}
+function getCurrentLocation(){if(!navigator.geolocation){toast('Este dispositivo no permite obtener la ubicación.');return}navigator.geolocation.getCurrentPosition(pos=>{$('originLat').value=pos.coords.latitude;$('originLng').value=pos.coords.longitude;$('travelOrigin').value='current';$('originHelp').textContent='Ubicación actual capturada para esta orden.';toast('Ubicación actual obtenida')},()=>toast('No se pudo obtener la ubicación. Revisa los permisos del navegador.'),{enableHighAccuracy:true,timeout:12000,maximumAge:60000})}
+function openServiceRoute(){
+ const link=$('mapsLink').value.trim();
+ const dest=$('destLat').value&&$('destLng').value?`${$('destLat').value},${$('destLng').value}`:$('serviceAddress').value.trim();
+ if(link&&!dest){window.open(link,'_blank','noopener');return}
+ if(!dest){toast('Pega un enlace o ingresa el lugar del servicio.');return}
+ let origin=$('travelOrigin').value==='base'?((db.settings.baseLat&&db.settings.baseLng)?`${db.settings.baseLat},${db.settings.baseLng}`:db.settings.baseAddress):($('originLat').value&&$('originLng').value?`${$('originLat').value},${$('originLng').value}`:'');
+ if(!origin){toast($('travelOrigin').value==='base'?'Configura primero la dirección de la base fija.':'Obtén primero la ubicación actual del técnico.');return}
+ const url='https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(origin)+'&destination='+encodeURIComponent(dest)+'&travelmode=driving';window.open(url,'_blank','noopener');
+}
+function calculateTravelFee(){
+ const km=Number($('roadKm').value);if(!Number.isFinite(km)||km<0){toast('Ingresa la distancia por carretera en kilómetros.');return}
+ const included=Number(db.settings.includedKm)||0,rate=Number(db.settings.extraKmRate)||0,min=Number(db.settings.minTravelFee)||0,emergency=$('serviceType').value==='emergency'?(Number(db.settings.emergencyFee)||0):0;
+ const extra=Math.max(0,km-included)*rate;const base=Math.max(min,extra);const total=base+emergency;$('travel').value=Math.round(total);calc();$('travelHelp').textContent=`${km.toFixed(1)} km de ida · ${Math.max(0,km-included).toFixed(1)} km adicionales · ${money(base)} desplazamiento${emergency?` + ${money(emergency)} emergencia`:''} = ${money(total)} netos.`;
+}
+function norm(v){return String(v||'').toLowerCase().replace(/[.\\-\\s]/g,'').trim()}
+function findClient(){let key=norm($('rut').value)||norm($('phone').value);return db.clients.find(c=>key&&(norm(c.rut)===key||norm(c.phone)===key))}
+function findVehicle(){let key=norm($('plate').value)||norm($('vin').value);return db.vehicles.find(v=>key&&(norm(v.plate)===key||norm(v.vin)===key))}
+function upsertRecords(o){let c=db.clients.find(x=>x.id===o.clientId)||findClient();if(!c){c={id:'cli-'+Date.now()};db.clients.push(c)}Object.assign(c,{name:o.client,rut:o.rut,phone:o.phone,email:o.email,address:o.address,city:o.clientCity,commune:o.clientCommune,region:o.clientRegion,updated:new Date().toISOString()});o.clientId=c.id;
+ let v=db.vehicles.find(x=>x.id===o.vehicleId)||findVehicle();if(o.plate||o.vin){if(!v){v={id:'veh-'+Date.now()};db.vehicles.push(v)}Object.assign(v,{clientId:c.id,make:o.make,model:o.model,year:o.year,plate:o.plate,vin:o.vin,km:o.km,color:o.color,updated:new Date().toISOString()});o.vehicleId=v.id}else{o.vehicleId=null}
+}
+function saveOrder(){if(!$('client').value.trim()){toast('Ingresa el nombre del cliente.');$('client').focus();return null}let o=collect();upsertRecords(o);let i=db.orders.findIndex(x=>x.id===o.id);if(i>=0)db.orders[i]=o;else db.orders.unshift(o);persist();editingId=o.id;$('number').value=o.number;toast('Orden guardada y registros actualizados');renderDashboard();return o}
+$('otForm').addEventListener('submit',e=>{e.preventDefault();let o=saveOrder();if(o)showView('history')});
+$('savePdf').onclick=()=>{let o=saveOrder();if(o)printOrder(o)};
+$('cancelEdit').onclick=()=>showView('dashboard');
+function renderDashboard(){let a=db.orders;$('statOrders').textContent=a.length;$('statOpen').textContent=a.filter(x=>!['Entregada','Finalizada'].includes(x.status)).length;$('statDone').textContent=a.filter(x=>['Entregada','Finalizada'].includes(x.status)).length;$('statSales').textContent=money(a.reduce((s,x)=>s+(x.totals?.total||0),0));$('recentList').innerHTML=a.length?`<div class="table-wrap"><table><thead><tr><th>Orden</th><th>Cliente</th><th>Vehículo</th><th>Estado</th><th>Total</th></tr></thead><tbody>${a.slice(0,5).map(o=>`<tr><td>${esc(o.number)}</td><td>${esc(o.client)}</td><td>${esc([o.make,o.model,o.plate].filter(Boolean).join(' / '))}</td><td><span class="tag">${esc(o.status)}</span></td><td>${money(o.totals?.total)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Todavía no hay órdenes. Crea tu primera OT para comenzar.</div>'}
+function renderHistory(){let q=($('searchOrders').value||'').toLowerCase();let a=db.orders.filter(o=>[o.number,o.client,o.plate,o.rut].join(' ').toLowerCase().includes(q));$('historyTable').innerHTML=a.length?`<table><thead><tr><th>OT / Fecha</th><th>Cliente</th><th>Vehículo</th><th>Estado</th><th>Total</th><th>Acciones</th></tr></thead><tbody>${a.map(o=>`<tr><td><b>${esc(o.number)}</b><br><small class="muted">${esc(o.date||'')}</small></td><td>${esc(o.client)}</td><td>${esc([o.make,o.model,o.plate].filter(Boolean).join(' / '))}</td><td><span class="tag">${esc(o.status)}</span></td><td>${money(o.totals?.total)}</td><td><button class="btn" onclick="editOrder('${o.id}')">Editar</button> <button class="btn" onclick="printById('${o.id}')">PDF</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">No se encontraron órdenes.</div>'}
+$('searchOrders').addEventListener('input',renderHistory);
+window.editOrder=id=>{let o=db.orders.find(x=>x.id===id);if(!o)return;editingId=id;showView('new');$('number').value=o.number;$('otNumber').textContent=o.number;let fields=['date','timeIn','timeOut','technician','modality','status','client','rut','phone','email','address','clientCity','clientCommune','clientRegion','serviceType','travelOrigin','serviceAddress','mapsLink','destLat','destLng','roadKm','originLat','originLng','make','model','year','plate','vin','km','color','travel','other','approval','keys','diagnosis','result','signName','signRut'];fields.forEach(k=>{if($(k))$(k).value=o[k]??''});$('serviceRows').innerHTML='';(o.lines||[]).forEach(x=>addServiceRow(x));signatureData=o.signature||'';restoreCanvas();calc()};
+window.printById=id=>{let o=db.orders.find(x=>x.id===id);if(o)printOrder(o)};
+function printOrder(o){if(!o.lines?.length){toast('Agrega al menos un servicio o producto antes de generar el PDF.');return}let logo='assets/master-keys-logo.png';let lineRows=(o.lines||[]).map(x=>`<tr><td>${esc(x.name)}</td><td>${x.qty}</td><td>${money(x.price)}</td><td>${money(x.subtotal)}</td><td>${x.authorized?'☑':'☐'}</td></tr>`).join('')||'<tr><td colspan="5">&nbsp;</td></tr>';let t=o.totals||{sub:0,net:0,tax:0,total:0};
+$('printArea').innerHTML=`<div class="page1"><div class="phead"><img src="${logo}"><div class="pbrand"><b>MASTER KEYS</b><small>LLAVES · CONTROLES · INMOVILIZADORES</small><span>ORDEN DE TRABAJO</span></div></div><div class="ptitle">ORDEN DE TRABAJO – LLAVES, CONTROLES E INMOVILIZADORES</div>
+<div class="pgrid"><div class="pcell">OT N.º: <b>${esc(o.number)}</b></div><div class="pcell">Fecha: ${esc(o.date||'')} &nbsp; Hora recepción: ${esc(o.timeIn||'')} &nbsp; Entrega: ${esc(o.timeOut||'')}</div><div class="pcell">Técnico: ${esc(o.technician||'')}</div><div class="pcell">Modalidad: ${esc(o.modality)} &nbsp; Estado: ${esc(o.status)}</div></div>
+<div class="psection">1. Datos del cliente</div><div class="pgrid"><div class="pcell">Nombre: ${esc(o.client)}</div><div class="pcell">RUT/ID: ${esc(o.rut)}</div><div class="pcell">Teléfono: ${esc(o.phone)}</div><div class="pcell">Correo: ${esc(o.email)}</div><div class="pcell wide">Dirección: ${esc(o.address)}, ${esc(o.clientCity)}, ${esc(o.clientCommune)}, ${esc(o.clientRegion)}</div></div>
+<div class="psection">Lugar del servicio</div><div class="pgrid"><div class="pcell">Tipo: ${esc(o.serviceType==='emergency'?'Emergencia':'Normal')}</div><div class="pcell">Origen: ${esc(o.travelOrigin==='current'?'Ubicación actual del técnico':'Base fija MASTER KEYS')}</div><div class="pcell wide">Destino: ${esc(o.serviceAddress||'')}</div><div class="pcell wide">Distancia por carretera (ida): ${esc(o.roadKm||'')} km</div></div><div class="psection">2. Identificación del vehículo</div><div class="pgrid"><div class="pcell">Marca / modelo: ${esc([o.make,o.model].filter(Boolean).join(' / '))}</div><div class="pcell">Año: ${esc(o.year)}</div><div class="pcell">Patente: ${esc(o.plate)}</div><div class="pcell">VIN: ${esc(o.vin)}</div><div class="pcell">Kilometraje: ${esc(o.km)}</div><div class="pcell">Color: ${esc(o.color)}</div></div>
+<div class="psection">3. Trabajo solicitado y presupuesto</div><table class="ptable"><thead><tr><th>Servicio / trabajo solicitado</th><th>Cant.</th><th>Precio unitario neto</th><th>Subtotal neto</th><th>Autorizado</th></tr></thead><tbody>${lineRows}</tbody></table>
+<div class="ptotals"><div>Subtotal neto (productos/servicios): ${money(t.sub)}</div><div>Desplazamiento neto: ${money(o.travel)}</div><div>Otros netos: ${money(o.other)}</div><div><b>TOTAL NETO: ${money(t.net)}</b></div><div>IVA (${db.settings.iva}%): ${money(t.tax)}</div><div><b>TOTAL AUTORIZADO (IVA incl.): ${money(t.total)}</b></div><div class="wide">Autorización: ${esc(o.approval)}</div><div class="wide">Llaves/controles: ${esc(o.keys)}</div></div>
+<div class="psection">4. Observaciones y diagnóstico</div><div class="ptext">${esc(o.diagnosis||'')}</div><div class="psection">5. Resultado / recomendaciones / garantía</div><div class="ptext">${esc(o.result||'')}</div>
+<div class="signature-print"><div class="sigline">Firma cliente al autorizar:${o.signature?`<img class="printed-sign" src="${o.signature}">`:''}</div><div class="sigline">Firma técnico: _______________________</div></div><div class="pfoot">La autorización y condiciones de seguridad se detallan al reverso de esta orden.</div></div>
+<div class="page2"><div class="phead"><div class="pbrand"><b>MASTER KEYS</b><small>LLAVES · CONTROLES · INMOVILIZADORES</small></div><b>OT N.º ${esc(o.number)}</b></div><div class="ptitle">AUTORIZACIÓN DEL CLIENTE Y CONDICIONES DEL SERVICIO</div><div class="terms">
+<p>La firma de esta sección autoriza únicamente los trabajos descritos y presupuestados en el anverso de esta orden.</p>
+<p><b>1. Identidad y autorización.</b> Declaro que mis datos son correctos y que soy propietario/a del vehículo o cuento con autorización suficiente para solicitar el servicio. Me comprometo a presentar identificación y antecedentes razonables que acrediten mi relación con el vehículo. Máster Keys podrá suspender el trabajo si la autorización no puede verificarse.</p>
+<p><b>2. Alcance del trabajo.</b> Autorizo exclusivamente las operaciones descritas en esta orden. Cualquier trabajo adicional, cambio de alcance o costo deberá informarse y contar con mi autorización antes de ejecutarse.</p>
+<p><b>3. Diagnóstico y condiciones previas.</b> Comprendo que la programación, clonación, apertura o diagnóstico depende del estado del vehículo, sus sistemas electrónicos, llaves y módulos. Fallas preexistentes, modificaciones, daños, baterías descargadas o incompatibilidades pueden impedir el resultado esperado o requerir diagnóstico adicional; los hallazgos relevantes se informarán antes de continuar cuando sea posible.</p>
+<p><b>4. Seguridad del vehículo.</b> Autorizo las pruebas técnicas razonables para el servicio acordado. El técnico deberá detener la intervención si detecta un riesgo para el vehículo, las personas o la legalidad del trabajo. No se realizarán intervenciones fuera del alcance autorizado.</p>
+<p><b>5. Llaves, controles y datos.</b> Declaro informar si las llaves o controles entregados presentan daños o fallas conocidas. Autorizo el uso de los datos del vehículo y de contacto para gestionar, ejecutar, documentar y dar seguimiento al servicio, incluyendo garantía o postgarantía, conforme a la normativa aplicable.</p>
+<p><b>6. Precio y garantía.</b> Acepto el precio indicado en el anverso. Los trabajos adicionales requieren aprobación previa. Las condiciones y el alcance de cualquier garantía aplicable serán informados según el servicio y la normativa vigente; esta autorización no elimina los derechos irrenunciables del consumidor.</p>
+<p><b>7. Protección de datos personales.</b> Los datos personales proporcionados en esta orden, incluidos los de identificación, contacto y antecedentes asociados al vehículo, serán tratados únicamente en la medida necesaria para verificar la autorización del servicio, ejecutarlo, documentarlo, respaldar las actuaciones realizadas y gestionar eventuales garantías, reclamos o requerimientos legales. Máster Keys se compromete a mantenerlos bajo medidas razonables de seguridad y confidencialidad, evitando su uso, acceso o entrega no autorizados. La información no será utilizada para fines ajenos a los informados, salvo obligación legal o autorización del titular, y será tratada conforme a la normativa vigente sobre protección de datos personales, incluida la Ley N.º 21.719 desde su entrada en vigencia.</p>
+<p><b>Declaración y autorización.</b> Declaro haber leído y comprendido estas condiciones, haber podido realizar consultas y autorizo la ejecución de los trabajos especificados en la orden.</p></div>
+<div class="pgrid" style="margin-top:15px"><div class="pcell">Nombre cliente: ${esc(o.signName||o.client)}</div><div class="pcell">RUT/ID: ${esc(o.signRut||o.rut)}</div><div class="pcell">Patente / identificación vehículo: ${esc(o.plate)}</div><div class="pcell">OT N.º: ${esc(o.number)}</div></div>
+<div class="signature-print"><div class="sigline">Firma cliente:${o.signature?`<img class="printed-sign" src="${o.signature}">`:' _______________________'}</div><div class="sigline">Fecha y hora: ${esc(o.date)} ${esc(o.timeOut||o.timeIn)}</div></div><div class="signature-print"><div class="sigline">Nombre y firma técnico: _______________________</div></div><p class="pfoot">Conserve una copia de esta orden de trabajo.</p></div>`;
+ setTimeout(()=>window.print(),350)}
+function clearCanvas(){let c=$('signature'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height)}
+function restoreCanvas(){clearCanvas();if(!signatureData)return;let im=new Image();im.onload=()=>{$('signature').getContext('2d').drawImage(im,0,0,900,270)};im.src=signatureData}
+let canvas=$('signature'),ctx=canvas.getContext('2d'),drawing=false;
+function point(e){let r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
+canvas.addEventListener('pointerdown',e=>{drawing=true;canvas.setPointerCapture(e.pointerId);let p=point(e);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineWidth=4;ctx.lineCap='round';ctx.strokeStyle='#111'});
+canvas.addEventListener('pointermove',e=>{if(!drawing)return;let p=point(e);ctx.lineTo(p.x,p.y);ctx.stroke()});
+canvas.addEventListener('pointerup',()=>{drawing=false;signatureData=canvas.toDataURL('image/png')});canvas.addEventListener('pointercancel',()=>drawing=false);
+$('clearSig').onclick=()=>{signatureData='';clearCanvas()};
+function fillClient(c){if(!c)return;[['client','name'],['rut','rut'],['phone','phone'],['email','email'],['address','address'],['clientCity','city'],['clientCommune','commune'],['clientRegion','region']].forEach(([k,v])=>{if(c[v]&&$(k))$(k).value=c[v]});toast('Datos del cliente recuperados')}
+function fillVehicle(v){if(!v)return;['make','model','year','plate','vin','km','color'].forEach(k=>{if(v[k]&&$(k))$(k).value=v[k]});toast('Datos del vehículo recuperados')}
+$('rut').addEventListener('change',()=>{let k=norm($('rut').value);let c=db.clients.find(x=>k&&norm(x.rut)===k);if(c)fillClient(c)});
+$('phone').addEventListener('change',()=>{let k=norm($('phone').value);let c=db.clients.find(x=>k&&norm(x.phone)===k);if(c)fillClient(c)});
+$('plate').addEventListener('change',()=>{let k=norm($('plate').value);let v=db.vehicles.find(x=>k&&norm(x.plate)===k);if(v){fillVehicle(v);let c=db.clients.find(x=>x.id===v.clientId);if(c)fillClient(c)}});
+$('vin').addEventListener('change',()=>{let k=norm($('vin').value);let v=db.vehicles.find(x=>k&&norm(x.vin)===k);if(v){fillVehicle(v);let c=db.clients.find(x=>x.id===v.clientId);if(c)fillClient(c)}});
+function renderClients(){let q=($('searchClients').value||'').toLowerCase();let a=db.clients.filter(c=>[c.name,c.rut,c.phone,c.email].join(' ').toLowerCase().includes(q));$('clientsList').innerHTML=a.length?`<div class="record-grid">${a.map(c=>{let count=db.orders.filter(o=>o.clientId===c.id).length;return `<div class="record-card"><h3>${esc(c.name||'Cliente')}</h3><p>RUT: ${esc(c.rut||'—')} · Teléfono: ${esc(c.phone||'—')}</p><p>${esc(c.email||'Sin correo')}</p><p>${esc([c.address,c.city,c.commune,c.region].filter(Boolean).join(', ')||'Sin dirección')}</p><p><b>${count}</b> orden(es) asociada(s)</p><div class="actions"><button class="btn" onclick="newOrderForClient('${c.id}')">Nueva OT</button></div></div>`}).join('')}</div>`:'<div class="empty">Aún no hay clientes registrados. Se agregarán al guardar la primera orden.</div>'}
+function renderVehicles(){let q=($('searchVehicles').value||'').toLowerCase();let a=db.vehicles.filter(v=>[v.plate,v.make,v.model,v.vin,v.year].join(' ').toLowerCase().includes(q));$('vehiclesList').innerHTML=a.length?`<div class="record-grid">${a.map(v=>{let c=db.clients.find(x=>x.id===v.clientId);let count=db.orders.filter(o=>o.vehicleId===v.id).length;return `<div class="record-card"><h3>${esc([v.make,v.model,v.year].filter(Boolean).join(' ')||'Vehículo')}</h3><p>Patente: <b>${esc(v.plate||'—')}</b> · Color: ${esc(v.color||'—')}</p><p>VIN: ${esc(v.vin||'—')} · Km: ${esc(v.km||'—')}</p><p>Cliente: ${esc(c?.name||'No asociado')}</p><p><b>${count}</b> orden(es) asociada(s)</p><div class="actions"><button class="btn" onclick="newOrderForVehicle('${v.id}')">Nueva OT</button></div></div>`}).join('')}</div>`:'<div class="empty">Aún no hay vehículos registrados. Se agregarán al guardar una orden.</div>'}
+window.newOrderForClient=id=>{let c=db.clients.find(x=>x.id===id);newOrder();if(c)fillClient(c)};
+window.newOrderForVehicle=id=>{let v=db.vehicles.find(x=>x.id===id);newOrder();if(v){fillVehicle(v);let c=db.clients.find(x=>x.id===v.clientId);if(c)fillClient(c)}};
+$('searchClients').addEventListener('input',renderClients);$('searchVehicles').addEventListener('input',renderVehicles);
+function renderCatalog(){$('catalogTable').innerHTML=db.catalog.length?`<table><thead><tr><th>Servicio / producto</th><th>Precio venta neto</th><th>Costo unitario</th><th></th></tr></thead><tbody>${db.catalog.map(c=>`<tr><td>${esc(c.name)}</td><td>${money(c.price)}</td><td>${money(c.cost||0)}</td><td><button class="btn" onclick="editCatalog('${c.id}')">Editar</button> <button class="btn danger" onclick="deleteCatalog('${c.id}')">Eliminar</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">No hay servicios en el catálogo.</div>'}
+$('addCatalog').onclick=()=>{let name=prompt('Nombre del servicio o producto:');if(!name)return;let price=Number(prompt('Precio de venta neto sugerido (CLP):','0'));let cost=Number(prompt('Costo interno unitario del insumo (CLP):','0'));db.catalog.push({id:'c'+Date.now(),name,price,cost});persist();renderCatalog()};
+window.editCatalog=id=>{let c=db.catalog.find(x=>String(x.id)===String(id));if(!c)return;let n=prompt('Nombre:',c.name);if(n===null)return;let p=prompt('Precio de venta neto sugerido:',c.price);if(p===null)return;let cost=prompt('Costo interno unitario del insumo:',c.cost||0);if(cost===null)return;c.name=n;c.price=Number(p)||0;c.cost=Number(cost)||0;persist();renderCatalog()};
+window.deleteCatalog=id=>{if(confirm('¿Eliminar este servicio del catálogo?')){db.catalog=db.catalog.filter(x=>String(x.id)!==String(id));persist();renderCatalog()}};
+$('saveSettings').onclick=()=>{db.settings.business=$('businessName').value;db.settings.tech=$('defaultTech').value;db.settings.zone=$('zone').value;db.settings.iva=Number($('ivaRate').value)||19;db.settings.baseAddress=$('baseAddress').value;db.settings.baseLat=$('baseLat').value;db.settings.baseLng=$('baseLng').value;db.settings.includedKm=Number($('includedKm').value)||0;db.settings.extraKmRate=Number($('extraKmRate').value)||0;db.settings.minTravelFee=Number($('minTravelFee').value)||0;db.settings.emergencyFee=Number($('emergencyFee').value)||0;persist();toast('Configuración guardada')};
+function exportJSON(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='master-keys-respaldo-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href)}
+$('backupBtn').onclick=exportJSON;$('exportData').onclick=exportJSON;
+$('importData').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!Array.isArray(x.orders)||!Array.isArray(x.catalog))throw Error();if(confirm('Importar reemplazará los datos actuales. ¿Continuar?')){db=x;persist();location.reload()}}catch(err){toast('El archivo no parece ser un respaldo válido.')}};
+$('clearData').onclick=()=>{if(confirm('Esto borrará todas las órdenes y servicios guardados en este dispositivo. ¿Continuar?')){localStorage.removeItem(KEY);db=loadDB();persist();location.reload()}};
+function init(){ $('ivaRate').value=db.settings.iva;$('businessName').value=db.settings.business;$('defaultTech').value=db.settings.tech;$('zone').value=db.settings.zone;$('baseAddress').value=db.settings.baseAddress||'';$('baseLat').value=db.settings.baseLat||'';$('baseLng').value=db.settings.baseLng||'';$('includedKm').value=db.settings.includedKm??0;$('extraKmRate').value=db.settings.extraKmRate??0;$('minTravelFee').value=db.settings.minTravelFee??0;$('emergencyFee').value=db.settings.emergencyFee??0;renderDashboard();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});}
+init();
+</script>
+<datalist id="catalogOptions"></datalist>
+<script>
+function updateDatalist(){document.getElementById('catalogOptions').innerHTML=db.catalog.map(c=>`<option value="${esc(c.name)}"></option>`).join('')}
+const oldRenderCatalog=renderCatalog;renderCatalog=function(){oldRenderCatalog();updateDatalist()};updateDatalist();
+</script>
+</body></html>
