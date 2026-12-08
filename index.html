@@ -94,15 +94,15 @@ main{padding:30px clamp(16px,3vw,42px);max-width:1500px;width:100%;margin:auto}.
      <div class="field"><label>Fecha</label><input id="date" type="date" required></div>
      <div class="field"><label>Hora de recepción</label><input id="timeIn" type="time"></div>
      <div class="field"><label>Hora de entrega</label><input id="timeOut" type="time"></div>
-     <div class="field"><label>Técnico</label><input id="technician" placeholder="Nombre del técnico"></div>
+     <div class="field"><label>Técnico</label><select id="technician"><option value="Julio César Riquelme">Julio César Riquelme</option></select></div>
      <div class="field"><label>Modalidad</label><select id="modality"><option>Domicilio</option><option>Taller</option><option>Otro</option></select></div>
      <div class="field"><label>Estado</label><select id="status"><option>Presupuestada</option><option>Autorizada</option><option>En ejecución</option><option>Finalizada</option><option>Entregada</option></select></div>
     </div>
     <div class="section-title">1. Datos del cliente</div>
     <div class="form-grid">
      <div class="field"><label>Nombre completo *</label><input id="client" required placeholder="Nombre y apellidos"></div>
-     <div class="field"><label>RUT / ID</label><input id="rut" placeholder="12.345.678-9"><small class="muted">Si ya existe, se recuperarán los datos del cliente.</small></div>
-     <div class="field"><label>Teléfono</label><input id="phone" inputmode="tel" placeholder="+56 9 ..."></div>
+     <div class="field"><label>RUT / ID</label><input id="rut" inputmode="numeric" autocomplete="off" placeholder="Ingresa solo números"><small class="muted">Si ya existe, se recuperarán los datos del cliente.</small></div>
+     <div class="field"><label>Teléfono</label><input id="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="+569" value="+569"></div>
      <div class="field"><label>Correo</label><input id="email" type="email" placeholder="cliente@correo.cl"></div>
      <div class="field"><label>Dirección del cliente</label><input id="address" placeholder="Calle y número"></div>
      <div class="field"><label>Ciudad</label><input id="clientCity" placeholder="Ej. Villarrica"></div>
@@ -127,8 +127,8 @@ main{padding:30px clamp(16px,3vw,42px);max-width:1500px;width:100%;margin:auto}.
      <div class="field"><label>Marca</label><input id="make" placeholder="Ej. Suzuki"></div>
      <div class="field"><label>Modelo</label><input id="model" placeholder="Ej. Swift"></div>
      <div class="field"><label>Año</label><input id="year" inputmode="numeric" placeholder="2020"></div>
-     <div class="field"><label>Patente</label><input id="plate" placeholder="ABCD-12"><small class="muted">Si el vehículo ya está registrado, se cargarán sus datos.</small></div>
-     <div class="field"><label>VIN (si corresponde)</label><input id="vin"></div>
+     <div class="field"><label>Patente</label><input id="plate" autocapitalize="characters" style="text-transform:uppercase" placeholder="ABCD-12"><small class="muted">Si el vehículo ya está registrado, se cargarán sus datos.</small></div>
+     <div class="field"><label>VIN (si corresponde)</label><input id="vin" autocapitalize="characters" style="text-transform:uppercase"></div>
      <div class="field"><label>Kilometraje</label><input id="km" inputmode="numeric"></div>
      <div class="field"><label>Color</label><input id="color"></div>
     </div>
@@ -223,7 +223,7 @@ const defaultCatalog=[
  ['Control remoto (insumo)',0],['Transponder (insumo)',0],['Chip / microchip (insumo)',0],['Espada / hoja de llave (insumo)',0],['Conjunto completo de llave y control (insumo)',0]
 ];
 let db=loadDB(), editingId=null, signatureData='';
-function loadDB(){try{let d=JSON.parse(localStorage.getItem(KEY))||{};d.orders=d.orders||[];d.catalog=d.catalog||defaultCatalog.map((x,i)=>({id:i+1,name:x[0],price:x[1],cost:0}));d.catalog.forEach(c=>{if(c.cost===undefined)c.cost=0});d.clients=d.clients||[];d.vehicles=d.vehicles||[];d.settings={iva:19,tech:'',business:'MASTER KEYS',zone:'',baseAddress:'',baseLat:'',baseLng:'',includedKm:0,extraKmRate:1000,minTravelFee:0,emergencyFee:0,...(d.settings||{})};d.orders.forEach(o=>{if(o.status==='Ingreso')o.status='Presupuestada';if(o.status==='Autorizado')o.status='Autorizada';if(o.status==='Finalizado')o.status='Finalizada';if(o.status==='Entregado')o.status='Entregada'});return d}catch(e){return {orders:[],clients:[],vehicles:[],catalog:defaultCatalog.map((x,i)=>({id:i+1,name:x[0],price:x[1],cost:0})),settings:{iva:19,tech:'',business:'MASTER KEYS',zone:'',baseAddress:'',baseLat:'',baseLng:'',includedKm:0,extraKmRate:1000,minTravelFee:0,emergencyFee:0}}}}
+function loadDB(){try{let d=JSON.parse(localStorage.getItem(KEY))||{};d.orders=d.orders||[];d.catalog=d.catalog||defaultCatalog.map((x,i)=>({id:i+1,name:x[0],price:x[1],cost:0}));d.catalog.forEach(c=>{if(c.cost===undefined)c.cost=0});d.clients=d.clients||[];d.vehicles=d.vehicles||[];d.settings={iva:19,tech:'Julio César Riquelme',business:'MASTER KEYS',zone:'',baseAddress:'',baseLat:'',baseLng:'',includedKm:0,extraKmRate:1000,minTravelFee:0,emergencyFee:0,...(d.settings||{})};d.orders.forEach(o=>{if(o.status==='Ingreso')o.status='Presupuestada';if(o.status==='Autorizado')o.status='Autorizada';if(o.status==='Finalizado')o.status='Finalizada';if(o.status==='Entregado')o.status='Entregada'});return d}catch(e){return {orders:[],clients:[],vehicles:[],catalog:defaultCatalog.map((x,i)=>({id:i+1,name:x[0],price:x[1],cost:0})),settings:{iva:19,tech:'',business:'MASTER KEYS',zone:'',baseAddress:'',baseLat:'',baseLng:'',includedKm:0,extraKmRate:1000,minTravelFee:0,emergencyFee:0}}}}
 function persist(){localStorage.setItem(KEY,JSON.stringify(db))}
 const $=id=>document.getElementById(id), money=n=>new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0}).format(Number(n)||0);
 function toast(t){$('toast').textContent=t;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),2600)}
@@ -233,7 +233,7 @@ document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',(
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.go)));
 $('newTop').onclick=()=>newOrder();$('addService').onclick=()=>addServiceRow();$('travel').oninput=$('other').oninput=calc;
 $('mapsLink').addEventListener('change',parseMapsLink);$('roadKm').addEventListener('input',()=>{if($('roadKm').value!=='')calculateTravelFee()});$('serviceType').addEventListener('change',()=>{if($('roadKm').value!=='')calculateTravelFee()});$('calcTravel').onclick=calculateTravelFee;$('openMaps').onclick=openServiceRoute;$('getCurrentLocation').onclick=getCurrentLocation;$('travelOrigin').addEventListener('change',()=>{if($('travelOrigin').value==='current')toast('Usa el botón de ubicación actual o pega una dirección de origen en la configuración si corresponde.')});
-function newOrder(){editingId=null;$('otForm').reset();$('serviceRows').innerHTML='';$('travelOrigin').value='base';$('serviceType').value='normal';$('travel').value=0;$('date').value=new Date().toISOString().slice(0,10);$('number').value=nextNumber();$('otNumber').textContent=$('number').value;$('technician').value=db.settings.tech||'';$('status').value='Presupuestada';$('travel').value=0;$('other').value=0;signatureData='';clearCanvas();addServiceRow();calc();showView('new')}
+function newOrder(){editingId=null;$('otForm').reset();$('serviceRows').innerHTML='';$('travelOrigin').value='base';$('serviceType').value='normal';$('travel').value=0;$('date').value=new Date().toISOString().slice(0,10);$('number').value=nextNumber();$('otNumber').textContent=$('number').value;$('technician').value=db.settings.tech||'Julio César Riquelme';$('status').value='Presupuestada';$('travel').value=0;$('other').value=0;signatureData='';clearCanvas();addServiceRow();calc();showView('new')}
 function addServiceRow(item={name:'',qty:1,price:0,cost:0,authorized:true}){let d=document.createElement('div');d.className='rowline';d.innerHTML=`<div><label class="muted" style="font-size:10px">Servicio / producto</label><input class="svc-name" list="catalogOptions" placeholder="Seleccionar o escribir" value="${esc(item.name)}"></div><div><label class="muted" style="font-size:10px">Cant.</label><input class="svc-qty" type="number" min="1" value="${item.qty}"></div><div class="unit"><label class="muted" style="font-size:10px">Precio unitario</label><input class="svc-price" type="number" min="0" value="${item.price}"><input class="svc-cost" type="hidden" value="${item.cost||0}"></div><div><label class="muted" style="font-size:10px">Subtotal</label><input class="svc-sub" readonly value="${money(item.qty*item.price)}"></div><div style="display:flex;align-items:center;gap:5px"><input class="svc-authorized" type="checkbox" ${item.authorized!==false?'checked':''} aria-label="Servicio autorizado"><button type="button" class="btn danger svc-remove">×</button></div>`;
  d.querySelectorAll('input').forEach(i=>i.addEventListener('input',calc));d.querySelector('.svc-name').addEventListener('change',e=>{let c=db.catalog.find(x=>x.name===e.target.value);if(c){d.querySelector('.svc-price').value=c.price;d.querySelector('.svc-cost').value=c.cost||0;calc()}});d.querySelector('.svc-remove').onclick=()=>{d.remove();calc()};$('serviceRows').append(d);calc()}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -310,6 +310,28 @@ $('clearSig').onclick=()=>{signatureData='';clearCanvas()};
 function fillClient(c){if(!c)return;[['client','name'],['rut','rut'],['phone','phone'],['email','email'],['address','address'],['clientCity','city'],['clientCommune','commune'],['clientRegion','region']].forEach(([k,v])=>{if(c[v]&&$(k))$(k).value=c[v]});toast('Datos del cliente recuperados')}
 function fillVehicle(v){if(!v)return;['make','model','year','plate','vin','km','color'].forEach(k=>{if(v[k]&&$(k))$(k).value=v[k]});toast('Datos del vehículo recuperados')}
 $('rut').addEventListener('change',()=>{let k=norm($('rut').value);let c=db.clients.find(x=>k&&norm(x.rut)===k);if(c)fillClient(c)});
+function formatRutInput(value){
+ let raw=String(value||'').toUpperCase().replace(/[^0-9K]/g,'');
+ if(raw.length<2)return raw;
+ raw=raw.slice(0,9);
+ const body=raw.slice(0,-1),dv=raw.slice(-1);
+ return body.replace(/\B(?=(\d{3})+(?!\d))/g,'.')+'-'+dv;
+}
+$('rut').addEventListener('input',e=>{const pos=e.target.selectionStart;const before=e.target.value.length;e.target.value=formatRutInput(e.target.value);const delta=e.target.value.length-before;try{e.target.setSelectionRange(Math.max(0,pos+delta),Math.max(0,pos+delta))}catch(_){}});
+function formatChileanMobile(value){
+ let digits=String(value||'').replace(/\D/g,'');
+ if(digits.startsWith('00569'))digits=digits.slice(5);
+ else if(digits.startsWith('569'))digits=digits.slice(3);
+ else if(digits.startsWith('56'))digits=digits.slice(2);
+ if(digits.startsWith('9')&&digits.length===9)digits=digits.slice(1);
+ digits=digits.slice(0,8);
+ return '+569'+(digits.length?' '+digits.slice(0,4)+(digits.length>4?' '+digits.slice(4):''):'');
+}
+$('phone').addEventListener('focus',()=>{if(!$('phone').value)$('phone').value='+569'});
+$('phone').addEventListener('input',()=>{$('phone').value=formatChileanMobile($('phone').value)});
+$('plate').addEventListener('input',()=>{$('plate').value=$('plate').value.toUpperCase().replace(/[^A-Z0-9-]/g,'')});
+$('vin').addEventListener('input',()=>{$('vin').value=$('vin').value.toUpperCase().replace(/[^A-Z0-9]/g,'')});
+
 $('phone').addEventListener('change',()=>{let k=norm($('phone').value);let c=db.clients.find(x=>k&&norm(x.phone)===k);if(c)fillClient(c)});
 $('plate').addEventListener('change',()=>{let k=norm($('plate').value);let v=db.vehicles.find(x=>k&&norm(x.plate)===k);if(v){fillVehicle(v);let c=db.clients.find(x=>x.id===v.clientId);if(c)fillClient(c)}});
 $('vin').addEventListener('change',()=>{let k=norm($('vin').value);let v=db.vehicles.find(x=>k&&norm(x.vin)===k);if(v){fillVehicle(v);let c=db.clients.find(x=>x.id===v.clientId);if(c)fillClient(c)}});
@@ -327,7 +349,7 @@ function exportJSON(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'appli
 $('backupBtn').onclick=exportJSON;$('exportData').onclick=exportJSON;
 $('importData').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!Array.isArray(x.orders)||!Array.isArray(x.catalog))throw Error();if(confirm('Importar reemplazará los datos actuales. ¿Continuar?')){db=x;persist();location.reload()}}catch(err){toast('El archivo no parece ser un respaldo válido.')}};
 $('clearData').onclick=()=>{if(confirm('Esto borrará todas las órdenes y servicios guardados en este dispositivo. ¿Continuar?')){localStorage.removeItem(KEY);db=loadDB();persist();location.reload()}};
-function init(){ $('ivaRate').value=db.settings.iva;$('businessName').value=db.settings.business;$('defaultTech').value=db.settings.tech;$('zone').value=db.settings.zone;$('baseAddress').value=db.settings.baseAddress||'';$('baseLat').value=db.settings.baseLat||'';$('baseLng').value=db.settings.baseLng||'';$('includedKm').value=db.settings.includedKm??0;$('extraKmRate').value=db.settings.extraKmRate??0;$('minTravelFee').value=db.settings.minTravelFee??0;$('emergencyFee').value=db.settings.emergencyFee??0;renderDashboard();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});}
+function init(){if(!db.settings.tech){db.settings.tech='Julio César Riquelme';persist()} $('ivaRate').value=db.settings.iva;$('businessName').value=db.settings.business;$('defaultTech').value=db.settings.tech;$('zone').value=db.settings.zone;$('baseAddress').value=db.settings.baseAddress||'';$('baseLat').value=db.settings.baseLat||'';$('baseLng').value=db.settings.baseLng||'';$('includedKm').value=db.settings.includedKm??0;$('extraKmRate').value=db.settings.extraKmRate??0;$('minTravelFee').value=db.settings.minTravelFee??0;$('emergencyFee').value=db.settings.emergencyFee??0;renderDashboard();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});}
 init();
 </script>
 <datalist id="catalogOptions"></datalist>
