@@ -1,0 +1,65 @@
+MASTER KEYS | Gestión Técnica — Prototipo 0.5
+
+CONTENIDO
+- index.html: aplicación web.
+- manifest.webmanifest: configuración de instalación PWA.
+- sw.js: caché para uso sin conexión tras la primera carga.
+- assets/: emblema transparente, logo corporativo e icono cuadrado de 512 px.
+
+CÓMO PROBAR EN COMPUTADOR
+1. Descomprime la carpeta.
+2. Para probar correctamente la instalación PWA, sirve la carpeta mediante un servidor local (por ejemplo, VS Code Live Server) o publícala en un hosting HTTPS.
+3. Abre index.html para una prueba básica. Algunas funciones PWA requieren HTTPS/localhost.
+
+CÓMO INSTALAR EN ANDROID
+1. Publica la carpeta completa en un hosting HTTPS.
+2. Abre la dirección en Chrome.
+3. Menú ⋮ > Instalar aplicación / Añadir a pantalla de inicio.
+
+DATOS Y RESPALDOS
+- Los datos se guardan en localStorage del navegador/dispositivo.
+- Usa Configuración > Exportar respaldo JSON periódicamente.
+- La información no se sincroniza entre teléfono y computador en esta versión.
+
+PDF
+- El botón Guardar y generar PDF abre la impresión del navegador. Elige "Guardar como PDF".
+- El documento está maquetado en dos páginas A4.
+
+ALCANCE Y PENDIENTES DE VALIDACIÓN
+- Prototipo funcional para pruebas; no es todavía una versión de producción.
+- Validar visualmente la impresión en los navegadores y dispositivos objetivo.
+- Revisar legalmente el texto de autorización y privacidad antes del uso comercial.
+- La firma en pantalla se incorpora como imagen al PDF; su validez y proceso de aceptación deben revisarse según el uso previsto.
+- No se incluye todavía autenticación, cifrado de datos locales, sincronización ni recuperación automática.
+
+MEJORAS DE LA VERSION 0.2
+- Cada línea de servicio/producto incluye una casilla individual de autorización.
+- El estado de autorización por línea se conserva al editar y se refleja en el PDF.
+- La firma digital del cliente también se incorpora en la página de autorización.
+- Se valida que exista al menos un servicio/producto antes de generar el PDF.
+
+ENTREGABLE CORPORATIVO
+- Se incluye una copia imprimible de la Orden de Trabajo MASTER KEYS en PDF (2 páginas A4), basada en la orden original adjunta y con identidad visual de la empresa.
+
+MEJORAS DE LA VERSION 0.4
+- Se incorporó un registro de clientes, que se alimenta al guardar una orden.
+- Se incorporó un registro de vehículos, asociado al cliente correspondiente.
+- Al escribir un RUT o teléfono conocido, la app puede recuperar datos del cliente.
+- Al escribir una patente o VIN conocido, la app puede recuperar datos del vehículo y su cliente.
+- Las órdenes guardan identificadores internos de cliente y vehículo para relacionar el historial.
+- Los estados se ordenaron en cinco etapas: Presupuestada, Autorizada, En ejecución, Finalizada y Entregada.
+- Los registros anteriores se conservan y sus estados antiguos se adaptan al nuevo flujo.
+NOTA SOBRE EL PDF
+- El PDF incluido es una copia de trabajo provisional. El diseño final del documento se realizará después de completar y validar la configuración de la aplicación, siguiendo las indicaciones del usuario.
+
+
+MEJORAS DE LA VERSION 0.5
+- Datos del domicilio del cliente separados en dirección, ciudad, comuna y región.
+- Cada orden registra por separado el lugar donde se atenderá el vehículo, para cubrir domicilios y emergencias en carretera o espacios públicos.
+- Origen del desplazamiento seleccionable: base fija o ubicación actual del técnico (con permiso del dispositivo).
+- Campo para pegar enlaces de Google Maps/WhatsApp e intentar extraer coordenadas cuando el formato lo permite.
+- Acceso para abrir la ruta en Google Maps. La distancia real por carretera se consulta allí y se ingresa manualmente en la orden.
+- Cálculo de desplazamiento configurable: kilómetros incluidos, valor por kilómetro adicional, cargo mínimo y recargo fijo de emergencia.
+- Los valores de tarifas parten en cero: deben configurarse antes de usar el cálculo en servicios reales.
+- Los datos de ubicación y cálculo se guardan en cada orden y en el respaldo JSON.
+NOTA: esta versión no consulta automáticamente las distancias de Google Maps. Esa integración requerirá posteriormente una conexión segura a un servicio de rutas.
