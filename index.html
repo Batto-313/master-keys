@@ -312,7 +312,7 @@ function fillVehicle(v){if(!v)return;['make','model','year','plate','vin','km','
 $('rut').addEventListener('change',()=>{let k=norm($('rut').value);let c=db.clients.find(x=>k&&norm(x.rut)===k);if(c)fillClient(c)});
 function formatRutInput(value){
  let raw=String(value||'').toUpperCase().replace(/[^0-9K]/g,'');
- if(raw.length<2)return raw;
+ if(raw.length<8)return raw;
  raw=raw.slice(0,9);
  const body=raw.slice(0,-1),dv=raw.slice(-1);
  return body.replace(/\B(?=(\d{3})+(?!\d))/g,'.')+'-'+dv;
