@@ -119,13 +119,13 @@ main{padding:30px clamp(16px,3vw,42px);max-width:1500px;width:100%;margin:auto}.
  .mkp-footer{border-top:1px solid #c6a45d;text-align:center;color:#777;font-size:6pt;padding-top:1.5mm;margin-top:3mm}
 }
 
-.top{align-items:center}
-.top-heading{min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.top{align-items:center;gap:18px}
+.top-heading{min-width:0;flex:1;display:flex;flex-direction:column;align-items:flex-start}
 .top-actions{margin-top:12px}
-.top-emblem{width:116px;height:116px;flex:0 0 116px;display:flex;align-items:center;justify-content:center}
+.top-emblem{width:132px;height:132px;flex:0 0 132px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:5px}
 .top-emblem img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 12px rgba(190,145,47,.16))}
-@media(max-width:850px){.top{align-items:center;gap:8px}.top-heading{flex:1}.top h1{font-size:25px}.top-emblem{width:104px;height:104px;flex-basis:104px}.top-actions{margin-top:10px}}
-@media(max-width:420px){.top-emblem{width:82px;height:82px;flex-basis:82px}.top h1{font-size:23px}.top-actions .btn{padding:9px 13px}}
+@media(max-width:850px){.top{display:grid;grid-template-columns:minmax(0,1fr) 116px;align-items:center;gap:8px;padding-right:5px}.top-heading{width:100%;min-width:0}.top h1{font-size:25px;line-height:1.15;overflow-wrap:normal}.top-emblem{width:116px;height:116px;flex:none;justify-self:center;padding:4px}.top-actions{margin-top:10px}}
+@media(max-width:420px){.top{grid-template-columns:minmax(0,1fr) 100px;gap:6px}.top-emblem{width:100px;height:100px;padding:3px}.top h1{font-size:22px}.top-actions .btn{padding:9px 13px}}
 
 </style>
 </head>
