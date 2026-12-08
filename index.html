@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#101010">
 <meta name="description" content="Gestión técnica y órdenes de trabajo de Master Keys">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="assets/master-keys-emblema.png">
+<link rel="icon" href="master-keys-emblema.png">
 <title>MASTER KEYS | Gestión Técnica</title>
 <style>
 :root{--bg:#0c0d0f;--panel:#15171a;--panel2:#1c1f23;--line:#30343a;--gold:#d9a63a;--gold2:#f2d27a;--red:#c5222b;--text:#f4f1e9;--muted:#a5a7aa;--green:#5fbd8b;--radius:16px}
@@ -47,7 +47,7 @@ main{padding:30px clamp(16px,3vw,42px);max-width:1500px;width:100%;margin:auto}.
  @page{size:A4;margin:12mm}
  body{background:#fff!important;color:#111!important}.app,.mobile-nav,#toast{display:none!important}#printArea{display:block!important;color:#111;font:10px/1.35 Arial,sans-serif}
  .page1,.page2{position:relative;isolation:isolate;break-inside:avoid}
- .page1:before,.page2:before{content:"";position:absolute;z-index:-1;pointer-events:none;right:7mm;bottom:17mm;width:62mm;height:62mm;background:url('assets/master-keys-emblema.png') center/contain no-repeat;opacity:.055}
+ .page1:before,.page2:before{content:"";position:absolute;z-index:-1;pointer-events:none;right:7mm;bottom:17mm;width:62mm;height:62mm;background:url('master-keys-emblema.png') center/contain no-repeat;opacity:.055}
  .brand-print{text-align:center;margin:0 auto 8px}.brand-print img{display:block;width:185px;height:76px;object-fit:contain;margin:0 auto 2px;background:transparent}
  .brand-subtitle{font-size:9px;letter-spacing:1.1px;text-align:center;color:#8f2028;font-weight:bold;margin:1px 0 5px}
  .doc-title{text-align:center;font-size:15px;font-weight:bold;letter-spacing:1px;color:#25282b;margin:3px 0 8px}
@@ -75,7 +75,7 @@ main{padding:30px clamp(16px,3vw,42px);max-width:1500px;width:100%;margin:auto}.
 <body>
 <div class="app">
 <aside class="sidebar">
- <div class="brand"><img src="assets/master-keys-emblema.png"><div><strong>MASTER KEYS</strong><small>GESTIÓN TÉCNICA</small></div></div>
+ <div class="brand"><img src="master-keys-emblema.png"><div><strong>MASTER KEYS</strong><small>GESTIÓN TÉCNICA</small></div></div>
  <nav class="nav" id="sideNav">
   <button class="active" data-view="dashboard"><span class="ico">▦</span> Panel principal</button>
   <button data-view="new"><span class="ico">＋</span> Nueva orden</button>
@@ -355,7 +355,7 @@ window.editOrder=id=>{let o=db.orders.find(x=>x.id===id);if(!o)return;editingId=
 window.printById=id=>{let o=db.orders.find(x=>x.id===id);if(o)printOrder(o)};
 function printOrder(o){
  if(!o.lines?.length){toast('Agrega al menos un servicio o producto antes de generar el PDF.');return}
- let logo='assets/master-keys-logo.png';
+ let logo='master-keys-logo.png';
  let lineRows=(o.lines||[]).map(x=>`<tr><td>${esc(x.name)}</td><td>${x.qty}</td><td>${money(x.price)}</td><td>${money(x.subtotal)}</td><td>${x.authorized?'[ X ]':'[   ]'}</td></tr>`).join('')||'<tr><td colspan="5">&nbsp;</td></tr>';
  let t=o.totals||{sub:0,net:0,tax:0,total:0};
  $('printArea').innerHTML=`<div class="page1">
