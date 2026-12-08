@@ -42,6 +42,7 @@ main{padding:30px clamp(16px,3vw,42px);max-width:1500px;width:100%;margin:auto}.
 @media(max-width:430px){.rowline{grid-template-columns:1fr 60px 1fr 34px}.rowline .unit{display:none}.rowline:before{content:"";display:none}.grid{gap:8px}.stat{padding:13px}.stat strong{font-size:21px}.top-actions .btn{padding:9px 10px}}
 /* Printable work order: two clean pages, branded, white background. */
 #printArea{display:none}
+.finance-panel{margin-top:16px}.finance-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0}.finance-card{background:#101214;border:1px solid var(--line);border-radius:13px;padding:13px;min-width:0}.finance-card small{display:block;color:var(--muted);font-size:12px;line-height:1.35;margin-bottom:7px}.finance-card strong{font-size:clamp(17px,4vw,23px);overflow-wrap:anywhere}.finance-card.highlight{border-color:#a98032}.finance-note{font-size:12px;line-height:1.5}.finance-panel .form-grid{margin-top:10px}@media(min-width:760px){.finance-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media print{
  @page{size:A4;margin:12mm}
  body{background:#fff!important;color:#111!important}.app,.mobile-nav,#toast{display:none!important}#printArea{display:block!important;color:#111;font:10px/1.35 Arial,sans-serif}
@@ -81,6 +82,31 @@ main{padding:30px clamp(16px,3vw,42px);max-width:1500px;width:100%;margin:auto}.
    <div class="stat"><label>En proceso</label><strong id="statOpen">0</strong><small>Requieren seguimiento</small></div>
    <div class="stat"><label>Entregadas</label><strong id="statDone">0</strong><small>Servicios finalizados</small></div>
    <div class="stat"><label>Ventas registradas</label><strong id="statSales">$0</strong><small>Órdenes guardadas</small></div>
+  </div>
+  <div class="panel finance-panel">
+   <div class="panel-head"><div><h2>Resumen financiero</h2><small class="muted">Ventas, IVA y resultado estimado</small></div><button class="btn" id="downloadFinancePdf">↓ PDF</button></div>
+   <div class="form-grid"><div class="field"><label>Período de análisis</label><select id="financePeriod"><option value="week">Esta semana</option><option value="month" selected>Este mes</option></select></div></div>
+   <div class="finance-cards">
+    <div class="finance-card"><small>Ventas brutas</small><strong id="finGross">$0</strong></div>
+    <div class="finance-card"><small>IVA de ventas (19%)</small><strong id="finVat">$0</strong></div>
+    <div class="finance-card"><small>Ventas netas para la empresa</small><strong id="finNet">$0</strong></div>
+    <div class="finance-card"><small>Gastos registrados</small><strong id="finExpenses">$0</strong></div>
+    <div class="finance-card highlight"><small>Resultado estimado después de gastos</small><strong id="finResult">$0</strong></div>
+    <div class="finance-card"><small>IVA crédito de gastos</small><strong id="finVatCredit">$0</strong></div>
+    <div class="finance-card highlight"><small>IVA estimado por pagar*</small><strong id="finVatPayable">$0</strong></div>
+   </div>
+   <p class="muted finance-note">*Estimación referencial: IVA de ventas menos IVA crédito ingresado en gastos. No reemplaza la revisión de documentos tributarios ni la declaración ante el SII.</p>
+   <div class="section-title">Registrar gasto</div>
+   <div class="form-grid">
+    <div class="field"><label>Tipo de gasto</label><select id="expenseCategory"><option value="Combustible">Combustible</option><option value="Mantenimiento">Mantenimiento del vehículo</option><option value="Insumos">Compra de insumos</option><option value="Otros">Otros gastos</option></select></div>
+    <div class="field"><label>Fecha</label><input id="expenseDate" type="date"></div>
+    <div class="field"><label>Monto total pagado ($)</label><input id="expenseAmount" type="number" min="0" inputmode="numeric" placeholder="Ej. 45000"></div>
+    <div class="field"><label>IVA crédito fiscal ($, opcional)</label><input id="expenseVat" type="number" min="0" inputmode="numeric" placeholder="Según factura"></div>
+    <div class="field full"><label>Detalle / proveedor</label><input id="expenseNote" placeholder="Ej. Carga de combustible, filtro, control remoto..."></div>
+   </div>
+   <div class="actions"><button class="btn primary" id="saveExpense">＋ Guardar gasto</button></div>
+   <div class="section-title">Detalle de gastos del período</div><div id="financeExpenseList" class="table-wrap"><div class="empty">No hay gastos registrados en este período.</div></div>
+   <p class="muted finance-note">Los gastos deben registrarse con sus comprobantes. El IVA crédito solo se considera si corresponde y está respaldado por documentación tributaria válida.</p>
   </div>
   <div class="panel"><div class="panel-head"><h2>Actividad reciente</h2><button class="btn" data-go="history">Ver todas</button></div><div id="recentList" class="empty">Todavía no hay órdenes. Crea tu primera OT para comenzar.</div></div>
   <div class="panel"><h2>Flujo de trabajo</h2><p class="muted">1. Registra al cliente y su vehículo. &nbsp; 2. Agrega los servicios y valores. &nbsp; 3. Obtén la autorización. &nbsp; 4. Guarda y genera el PDF.</p></div>
@@ -232,7 +258,7 @@ const defaultCatalog=[
  ['Control remoto (insumo)',0],['Transponder (insumo)',0],['Chip / microchip (insumo)',0],['Espada / hoja de llave (insumo)',0],['Conjunto completo de llave y control (insumo)',0]
 ];
 let db=loadDB(), editingId=null, signatureData='';
-function loadDB(){try{let d=JSON.parse(localStorage.getItem(KEY))||{};d.orders=d.orders||[];d.catalog=d.catalog||defaultCatalog.map((x,i)=>({id:i+1,name:x[0],price:x[1],cost:0}));d.catalog.forEach(c=>{if(c.cost===undefined)c.cost=0});d.clients=d.clients||[];d.vehicles=d.vehicles||[];d.settings={iva:19,tech:'Julio César Riquelme',business:'MASTER KEYS',zone:'',baseAddress:'',baseLat:'',baseLng:'',includedKm:0,extraKmRate:1000,minTravelFee:0,emergencyFee:0,...(d.settings||{})};if(!Number(d.settings.extraKmRate))d.settings.extraKmRate=1000;d.orders.forEach(o=>{if(o.status==='Ingreso')o.status='Presupuestada';if(o.status==='Autorizado')o.status='Autorizada';if(o.status==='Finalizado')o.status='Finalizada';if(o.status==='Entregado')o.status='Entregada'});return d}catch(e){return {orders:[],clients:[],vehicles:[],catalog:defaultCatalog.map((x,i)=>({id:i+1,name:x[0],price:x[1],cost:0})),settings:{iva:19,tech:'',business:'MASTER KEYS',zone:'',baseAddress:'',baseLat:'',baseLng:'',includedKm:0,extraKmRate:1000,minTravelFee:0,emergencyFee:0}}}}
+function loadDB(){try{let d=JSON.parse(localStorage.getItem(KEY))||{};d.orders=d.orders||[];d.expenses=d.expenses||[];d.catalog=d.catalog||defaultCatalog.map((x,i)=>({id:i+1,name:x[0],price:x[1],cost:0}));d.catalog.forEach(c=>{if(c.cost===undefined)c.cost=0});d.clients=d.clients||[];d.vehicles=d.vehicles||[];d.settings={iva:19,tech:'Julio César Riquelme',business:'MASTER KEYS',zone:'',baseAddress:'',baseLat:'',baseLng:'',includedKm:0,extraKmRate:1000,minTravelFee:0,emergencyFee:0,...(d.settings||{})};if(!Number(d.settings.extraKmRate))d.settings.extraKmRate=1000;d.orders.forEach(o=>{if(o.status==='Ingreso')o.status='Presupuestada';if(o.status==='Autorizado')o.status='Autorizada';if(o.status==='Finalizado')o.status='Finalizada';if(o.status==='Entregado')o.status='Entregada'});return d}catch(e){return {orders:[],expenses:[],clients:[],vehicles:[],catalog:defaultCatalog.map((x,i)=>({id:i+1,name:x[0],price:x[1],cost:0})),settings:{iva:19,tech:'',business:'MASTER KEYS',zone:'',baseAddress:'',baseLat:'',baseLng:'',includedKm:0,extraKmRate:1000,minTravelFee:0,emergencyFee:0}}}}
 function persist(){localStorage.setItem(KEY,JSON.stringify(db))}
 const $=id=>document.getElementById(id), money=n=>new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0}).format(Number(n)||0);
 function toast(t){$('toast').textContent=t;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),2600)}
@@ -281,7 +307,7 @@ function saveOrder(){if(!$('client').value.trim()){toast('Ingresa el nombre del 
 $('otForm').addEventListener('submit',e=>{e.preventDefault();let o=saveOrder();if(o)showView('history')});
 $('savePdf').onclick=()=>{let o=saveOrder();if(o)printOrder(o)};
 $('cancelEdit').onclick=()=>showView('dashboard');
-function renderDashboard(){let a=db.orders;$('statOrders').textContent=a.length;$('statOpen').textContent=a.filter(x=>!['Entregada','Finalizada'].includes(x.status)).length;$('statDone').textContent=a.filter(x=>['Entregada','Finalizada'].includes(x.status)).length;$('statSales').textContent=money(a.reduce((s,x)=>s+(x.totals?.total||0),0));$('recentList').innerHTML=a.length?`<div class="table-wrap"><table><thead><tr><th>Orden</th><th>Cliente</th><th>Vehículo</th><th>Estado</th><th>Total</th></tr></thead><tbody>${a.slice(0,5).map(o=>`<tr><td>${esc(o.number)}</td><td>${esc(o.client)}</td><td>${esc([o.make,o.model,o.plate].filter(Boolean).join(' / '))}</td><td><span class="tag">${esc(o.status)}</span></td><td>${money(o.totals?.total)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Todavía no hay órdenes. Crea tu primera OT para comenzar.</div>'}
+function renderDashboard(){renderFinance();let a=db.orders;$('statOrders').textContent=a.length;$('statOpen').textContent=a.filter(x=>!['Entregada','Finalizada'].includes(x.status)).length;$('statDone').textContent=a.filter(x=>['Entregada','Finalizada'].includes(x.status)).length;$('statSales').textContent=money(a.reduce((s,x)=>s+(x.totals?.total||0),0));$('recentList').innerHTML=a.length?`<div class="table-wrap"><table><thead><tr><th>Orden</th><th>Cliente</th><th>Vehículo</th><th>Estado</th><th>Total</th></tr></thead><tbody>${a.slice(0,5).map(o=>`<tr><td>${esc(o.number)}</td><td>${esc(o.client)}</td><td>${esc([o.make,o.model,o.plate].filter(Boolean).join(' / '))}</td><td><span class="tag">${esc(o.status)}</span></td><td>${money(o.totals?.total)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Todavía no hay órdenes. Crea tu primera OT para comenzar.</div>'}
 function closeOrderDetail(){$("orderDetailModal").classList.add("hidden")}
 function detailField(label,value){return "<div class='detail-card'><b>"+label+"</b><span>"+esc(value||"—")+"</span></div>"}
 async function openOrderDetail(id){
@@ -407,6 +433,7 @@ window.editTravelRate=()=>{let v=prompt('Valor neto por kilómetro adicional de 
 $('addCatalog').onclick=()=>{let name=prompt('Nombre del servicio o producto:');if(!name)return;let price=Number(prompt('Precio de venta neto sugerido (CLP):','0'));let cost=Number(prompt('Costo interno unitario del insumo (CLP):','0'));db.catalog.push({id:'c'+Date.now(),name,price,cost});persist();renderCatalog()};
 window.editCatalog=id=>{let c=db.catalog.find(x=>String(x.id)===String(id));if(!c)return;let n=prompt('Nombre:',c.name);if(n===null)return;let p=prompt('Precio de venta neto sugerido:',c.price);if(p===null)return;let cost=prompt('Costo interno unitario del insumo:',c.cost||0);if(cost===null)return;c.name=n;c.price=Number(p)||0;c.cost=Number(cost)||0;persist();renderCatalog()};
 window.deleteCatalog=id=>{if(confirm('¿Eliminar este servicio del catálogo?')){db.catalog=db.catalog.filter(x=>String(x.id)!==String(id));persist();renderCatalog()}};
+$('financePeriod').onchange=renderFinance;$('saveExpense').onclick=saveFinanceExpense;$('downloadFinancePdf').onclick=downloadFinanceReport;$('expenseDate').value=new Date().toISOString().slice(0,10);
 $('saveSettings').onclick=()=>{db.settings.business=$('businessName').value;db.settings.tech=$('defaultTech').value;db.settings.zone=$('zone').value;db.settings.iva=Number($('ivaRate').value)||19;db.settings.baseAddress=$('baseAddress').value;db.settings.baseLat=$('baseLat').value;db.settings.baseLng=$('baseLng').value;db.settings.includedKm=Number($('includedKm').value)||0;db.settings.extraKmRate=Number($('extraKmRate').value)||0;db.settings.minTravelFee=Number($('minTravelFee').value)||0;db.settings.emergencyFee=Number($('emergencyFee').value)||0;persist();toast('Configuración guardada')};
 function exportJSON(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='master-keys-respaldo-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href)}
 $('backupBtn').onclick=exportJSON;$('exportData').onclick=exportJSON;
