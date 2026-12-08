@@ -118,6 +118,15 @@ main{padding:30px clamp(16px,3vw,42px);max-width:1500px;width:100%;margin:auto}.
  .mkp-signatures{display:grid;grid-template-columns:1fr 1fr;gap:12mm;margin-top:4mm;break-inside:avoid;page-break-inside:avoid}.mkp-signatures>div{text-align:center}.mkp-sign-space{height:14mm;border-bottom:1px solid #777;display:flex;align-items:end;justify-content:center}.mkp-sign-space img{max-width:65mm;max-height:13mm;object-fit:contain}.mkp-signatures b{display:block;font-size:7.5pt;margin-top:1mm}.mkp-signatures small{display:block;font-size:6.5pt;color:#555}
  .mkp-footer{border-top:1px solid #c6a45d;text-align:center;color:#777;font-size:6pt;padding-top:1.5mm;margin-top:3mm}
 }
+
+.top{align-items:center}
+.top-heading{min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.top-actions{margin-top:12px}
+.top-emblem{width:116px;height:116px;flex:0 0 116px;display:flex;align-items:center;justify-content:center}
+.top-emblem img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 12px rgba(190,145,47,.16))}
+@media(max-width:850px){.top{align-items:center;gap:8px}.top-heading{flex:1}.top h1{font-size:25px}.top-emblem{width:104px;height:104px;flex-basis:104px}.top-actions{margin-top:10px}}
+@media(max-width:420px){.top-emblem{width:82px;height:82px;flex-basis:82px}.top h1{font-size:23px}.top-actions .btn{padding:9px 13px}}
+
 </style>
 </head>
 <body>
@@ -136,7 +145,7 @@ main{padding:30px clamp(16px,3vw,42px);max-width:1500px;width:100%;margin:auto}.
  <div class="side-note">◆ Sistema local<br>Los registros permanecen en este dispositivo. Exporta respaldos periódicamente.</div>
 </aside>
 <main>
- <header class="top"><div><div class="eyebrow">MASTER KEYS / OPERACIONES</div><h1 id="pageTitle">Panel principal</h1></div><div class="top-actions"><button class="btn ghost" id="backupBtn">↓ Respaldo</button><button class="btn primary" id="newTop">＋ Nueva OT</button></div></header>
+ <header class="top"><div class="top-heading"><div class="eyebrow">MASTER KEYS / OPERACIONES</div><h1 id="pageTitle">Panel principal</h1><div class="top-actions"><button class="btn ghost" id="backupBtn">↓ Respaldo</button></div></div><div class="top-emblem" aria-label="Emblema MASTER KEYS"><img src="master-keys-emblema.png" alt="Emblema MASTER KEYS"></div></header>
  <section id="dashboardView">
   <div class="grid">
    <div class="stat"><label>Órdenes registradas</label><strong id="statOrders">0</strong><small>Historial local</small></div>
@@ -329,7 +338,7 @@ function nextNumber(){let max=db.orders.reduce((m,o)=>Math.max(m,Number(String(o
 function showView(v){['dashboard','new','history','clients','vehicles','catalog','settings'].forEach(x=>$(x+'View').classList.toggle('hidden',x!==v));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v));$('pageTitle').textContent=({dashboard:'Panel principal',new:editingId?'Editar orden':'Nueva orden de trabajo',history:'Órdenes de trabajo',clients:'Clientes',vehicles:'Vehículos',catalog:'Servicios y tarifas',settings:'Configuración'})[v];if(v==='dashboard')renderDashboard();if(v==='history')renderHistory();if(v==='clients')renderClients();if(v==='vehicles')renderVehicles();if(v==='catalog')renderCatalog();window.scrollTo(0,0)}
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.go)));
-$('newTop').onclick=()=>newOrder();$('addService').onclick=()=>addServiceRow();$('travel').oninput=$('other').oninput=calc;
+$('addService').onclick=()=>addServiceRow();$('travel').oninput=$('other').oninput=calc;
 $('mapsLink').addEventListener('change',parseMapsLink);$('roadKm').addEventListener('input',()=>{if($('roadKm').value!=='')calculateTravelFee()});$('roadKm').addEventListener('change',()=>{if($('roadKm').value!=='')calculateTravelFee()});$('roadKm').addEventListener('blur',()=>{if($('roadKm').value!=='')calculateTravelFee()});$('serviceType').addEventListener('change',()=>{if($('roadKm').value!=='')calculateTravelFee()});$('calcTravel').onclick=calculateTravelFee;$('openMaps').onclick=openServiceRoute;$('getCurrentLocation').onclick=getCurrentLocation;$('travelOrigin').addEventListener('change',()=>{if($('travelOrigin').value==='current')toast('Usa el botón de ubicación actual o pega una dirección de origen en la configuración si corresponde.')});
 function newOrder(){editingId=null;$('otForm').reset();$('serviceRows').innerHTML='';$('travelOrigin').value='base';$('serviceType').value='normal';$('travel').value=0;$('date').value=new Date().toISOString().slice(0,10);$('number').value=nextNumber();$('otNumber').textContent=$('number').value;$('technician').value=db.settings.tech||'Julio César Riquelme';$('status').value='Presupuestada';$('travel').value=0;$('other').value=0;signatureData='';clearCanvas();clearLargeCanvas();pendingEvidence=[];renderEvidence(null);$('photoConsent').checked=false;addServiceRow();calc();showView('new')}
 function addServiceRow(item={name:'',qty:1,price:0,cost:0,authorized:true}){let d=document.createElement('div');d.className='rowline';d.innerHTML=`<div><label class="muted" style="font-size:10px">Servicio / producto</label><input class="svc-name" list="catalogOptions" placeholder="Seleccionar o escribir" value="${esc(item.name)}"></div><div><label class="muted" style="font-size:10px">Cant.</label><input class="svc-qty" type="number" min="1" value="${item.qty}"></div><div class="unit"><label class="muted" style="font-size:10px">Precio unitario</label><input class="svc-price" type="number" min="0" value="${item.price}"><input class="svc-cost" type="hidden" value="${item.cost||0}"></div><div><label class="muted" style="font-size:10px">Subtotal</label><input class="svc-sub" readonly value="${money(item.qty*item.price)}"></div><div style="display:flex;align-items:center;gap:5px"><input class="svc-authorized" type="checkbox" ${item.authorized!==false?'checked':''} aria-label="Servicio autorizado"><button type="button" class="btn danger svc-remove">×</button></div>`;
